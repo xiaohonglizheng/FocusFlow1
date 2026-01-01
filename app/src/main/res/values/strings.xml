@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">FocusFlow1</string>
+    <!-- 白噪音类型数组 -->
+<string-array name="sound_types">
+    <item>雨声</item>
+    <item>林涛</item>
+</string-array>
+</resources>

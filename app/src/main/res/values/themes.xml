@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 应用的基础主题 -->
+    <style name="Theme.FocusFlow1" parent="Theme.AppCompat.Light.DarkActionBar">
+        <!-- 自定义标题栏颜色（可选） -->
+        <item name="colorPrimary">#FF6200EE</item>
+        <!-- 自定义状态栏颜色（可选） -->
+        <item name="colorPrimaryDark">#CC4F00CC</item>
+        <!-- 自定义强调色（可选） -->
+        <item name="colorAccent">#FF8000</item>
+        <!-- 隐藏标题栏（可选，让界面更简洁） -->
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+    </style>
+</resources>

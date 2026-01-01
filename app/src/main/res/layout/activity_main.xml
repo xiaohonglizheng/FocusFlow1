@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp"
+    tools:context=".MainActivity">
+
+    <!-- 自定义倒计时View（核心） -->
+    <com.example.focusflow1.CountDownView
+        android:id="@+id/countDownView"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_marginBottom="40dp"/>
+
+    <!-- 白噪音选择 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginBottom="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="选择白噪音："
+            android:textSize="18sp"
+            android:layout_marginRight="10dp"/>
+
+        <Spinner
+            android:id="@+id/soundSpinner"
+            android:layout_width="150dp"
+            android:layout_height="wrap_content"
+            android:entries="@array/sound_types"/>
+    </LinearLayout>
+
+    <!-- 控制按钮组 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:spacing="20dp">
+
+        <Button
+            android:id="@+id/startBtn"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:text="开始专注"
+            android:textSize="16sp"/>
+
+        <Button
+            android:id="@+id/pauseBtn"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:text="暂停"
+            android:textSize="16sp"
+            android:enabled="false"/>
+
+        <Button
+            android:id="@+id/stopBtn"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:text="结束"
+            android:textSize="16sp"
+            android:enabled="false"/>
+    </LinearLayout>
+
+</LinearLayout>
