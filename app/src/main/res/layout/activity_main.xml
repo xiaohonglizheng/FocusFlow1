@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,7 +9,7 @@
     android:padding="20dp"
     tools:context=".MainActivity">
 
-    <!-- 自定义倒计时View（核心） -->
+    <!-- 倒计时View -->
     <com.example.focusflow1.CountDownView
         android:id="@+id/countDownView"
         android:layout_width="300dp"
@@ -18,7 +18,7 @@
 
     <!-- 白噪音选择 -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:layout_marginBottom="20dp">
@@ -37,27 +37,26 @@
             android:entries="@array/sound_types"/>
     </LinearLayout>
 
-    <!-- 控制按钮组 -->
+    <!-- 控制按钮 -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
         android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="10dp"
         android:spacing="20dp">
 
         <Button
             android:id="@+id/startBtn"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
-            android:text="开始专注"
-            android:textSize="16sp"/>
+            android:text="开始专注"/>
 
         <Button
             android:id="@+id/pauseBtn"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:text="暂停"
-            android:textSize="16sp"
             android:enabled="false"/>
 
         <Button
@@ -65,7 +64,6 @@
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:text="结束"
-            android:textSize="16sp"
             android:enabled="false"/>
     </LinearLayout>
 

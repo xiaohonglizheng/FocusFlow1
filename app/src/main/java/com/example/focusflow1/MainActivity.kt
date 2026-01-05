@@ -45,6 +45,15 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         binding.soundSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 selectedSoundType = position
+                // 新增：根据选择的白噪音类型切换背景
+                val bgResId = if (position == 0) {
+                    R.drawable.bg_rain // 雨声对应雨声背景
+                } else {
+                    R.drawable.bg_forest // 林涛对应林涛背景
+                }
+                // 设置布局根节点的背景
+                binding.root.setBackgroundResource(bgResId)
+
                 Toast.makeText(this@MainActivity, "选择了：${parent?.getItemAtPosition(position)}", Toast.LENGTH_SHORT).show()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}

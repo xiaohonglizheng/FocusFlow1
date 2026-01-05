@@ -18,17 +18,19 @@ class CountDownView @JvmOverloads constructor(
 
     // 画笔
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.LTGRAY
+        Color.parseColor("#CCFFFFFF") // 半透明白色
         style = Paint.Style.FILL
     }
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF6200EE")
+        color = Color.parseColor("#AA6200EE") // 半透明紫色
         style = Paint.Style.FILL
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.BLACK
         textSize = 60f
         textAlign = Paint.Align.CENTER
+        strokeWidth = 2f
+        style = Paint.Style.FILL_AND_STROKE
     }
 
     private var centerX = 0f
