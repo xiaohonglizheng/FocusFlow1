@@ -9,62 +9,74 @@
     android:padding="20dp"
     tools:context=".MainActivity">
 
-    <!-- 倒计时View -->
+
     <com.example.focusflow1.CountDownView
         android:id="@+id/countDownView"
         android:layout_width="300dp"
         android:layout_height="300dp"
         android:layout_marginBottom="40dp"/>
 
-    <!-- 白噪音选择 -->
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="299dp"
+        android:layout_height="55dp"
+        android:layout_marginBottom="20dp"
+        android:background="#CCFFFFFF"
         android:gravity="center"
-        android:layout_marginBottom="20dp">
+        android:paddingHorizontal="15dp"
+        android:paddingVertical="8dp"
+        android:radius="8dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginRight="10dp"
             android:text="选择白噪音："
-            android:textSize="18sp"
-            android:layout_marginRight="10dp"/>
+            android:textColor="#000000"
+            android:textSize="18sp" />
 
         <Spinner
             android:id="@+id/soundSpinner"
-            android:layout_width="150dp"
-            android:layout_height="wrap_content"
-            android:entries="@array/sound_types"/>
+            android:layout_width="145dp"
+            android:layout_height="41dp"
+            android:background="#CCFFFFFF"
+            android:entries="@array/sound_types"
+            android:textColor="#000000" />
     </LinearLayout>
 
     <!-- 控制按钮 -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginTop="10dp"
-        android:spacing="20dp">
+<LinearLayout
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:orientation="horizontal"
+android:gravity="center"
+android:layout_marginTop="10dp"
+android:spacing="20dp">
 
-        <Button
-            android:id="@+id/startBtn"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:text="开始专注"/>
+<Button
+    android:id="@+id/startBtn"
+    android:layout_width="100dp"
+    android:layout_height="wrap_content"
+    android:text="开始专注"
+    android:background="#CCFFFFFF"
+    android:textColor="#000000"/>
 
-        <Button
-            android:id="@+id/pauseBtn"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:text="暂停"
-            android:enabled="false"/>
+<Button
+    android:id="@+id/pauseBtn"
+    android:layout_width="100dp"
+    android:layout_height="wrap_content"
+    android:text="暂停"
+    android:enabled="false"
+    android:background="#CCFFFFFF"
+    android:textColor="#000000"/>
 
-        <Button
-            android:id="@+id/stopBtn"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:text="结束"
-            android:enabled="false"/>
-    </LinearLayout>
-
+<Button
+    android:id="@+id/stopBtn"
+    android:layout_width="100dp"
+    android:layout_height="wrap_content"
+    android:text="结束"
+    android:enabled="false"
+    android:background="#CCFFFFFF"
+    android:textColor="#000000"/>
 </LinearLayout>
+
+    </LinearLayout>
