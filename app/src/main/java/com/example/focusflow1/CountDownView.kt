@@ -16,20 +16,19 @@ class CountDownView @JvmOverloads constructor(
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var countDownJob: Job? = null
 
-    // 【核心修改：画笔样式】
-    // 1. 背景圆：透明+阴影
+    // 画笔配置
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.TRANSPARENT // 完全透明
+        color = Color.TRANSPARENT // 计时器背景完全透明
         style = Paint.Style.FILL
-        // 阴影配置（x偏移、y偏移、模糊半径、阴影颜色）
-        setShadowLayer(10f, 0f, 0f, Color.parseColor("#80000000"))
+        // 阴影：仅在下方显示（y偏移5f），不影响内部
+        setShadowLayer(8f, 0f, 5f, Color.parseColor("#80000000"))
     }
-    // 2. 进度圆：半透灰（覆盖背景图）
+    // 已走过区域的半透灰画笔
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#80333333") // 50%透明度的灰黑色
+        color = Color.parseColor("#80333333") // 50%透明度灰黑色
         style = Paint.Style.FILL
     }
-    // 3. 文字：白色+描边（增强可读性）
+    // 文字画笔（白色+描边）
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textSize = 60f
@@ -47,7 +46,7 @@ class CountDownView @JvmOverloads constructor(
             remainingTime = totalTime
             invalidate()
         }
-        // 开启硬件加速（确保阴影正常显示）
+        // 开启软件渲染（确保阴影正常显示）
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
@@ -62,17 +61,20 @@ class CountDownView @JvmOverloads constructor(
         super.onDraw(canvas)
         if (radius <= 0) return
 
-        // 1. 绘制透明背景圆（带阴影）
+        // 1. 绘制透明背景圆（带下方阴影）
         canvas.drawCircle(centerX, centerY, radius, bgPaint)
 
-        // 2. 绘制进度扇形（半透灰）
+        // 2. 绘制“已走过时间”的扇形（顺时针推进，半透灰覆盖）
         val progress = remainingTime.toFloat() / totalTime
-        val sweepAngle = 360f * progress
-        // 进度从-90度开始（顶部），绘制扇形覆盖未流逝的时间
+        val passedAngle = 360f * (1 - progress) // 已走过的角度
+        // 起始角度：顶部（90°），顺时针绘制（负角度）
         canvas.drawArc(
             centerX - radius, centerY - radius,
             centerX + radius, centerY + radius,
-            -90f, sweepAngle, true, progressPaint
+            90f,
+            -passedAngle,
+            true,
+            progressPaint
         )
 
         // 3. 绘制时间文字
