@@ -10,17 +10,35 @@ import android.media.MediaPlayer
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 
 class AudioPlayService : Service() {
-    // Binder用于Activity和Service通信
     private val binder = LocalBinder()
-    // MediaPlayer实例
     private var mediaPlayer: MediaPlayer? = null
-    // 当前选中的音频类型（0=雨声，1=林涛）
     private var soundType = 0
 
-    // 通知栏相关常量
+    // 计时相关（支持小时+分钟）
+    private var totalTime: Long = 25 * 60 * 1000 // 总时长（毫秒）
+    private var remainingTime: Long = totalTime // 剩余时长
+    private var isCounting = false // 是否正在计时
+    private var startTimeStamp: Long = 0 // 开始计时的时间戳
+    private val scope = CoroutineScope(Dispatchers.Main + Job())
+    private var countDownJob: Job? = null
+
+    // SharedPreferences（持久化存储）
+    private val sp by lazy {
+        getSharedPreferences("FocusFlowTimer", MODE_PRIVATE)
+    }
+
+    // 通知栏常量
     private val CHANNEL_ID = "AudioPlayService_Channel"
     private val NOTIFICATION_ID = 1001
 
@@ -30,93 +48,172 @@ class AudioPlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        // 创建通知渠道（Android 8.0+必需）
         createNotificationChannel()
+        restoreTimerState()
     }
 
-    // 初始化并播放音频
-    fun initAndPlaySound(type: Int) {
+    // 【修正：支持小时+分钟的总时长】
+    fun initAndPlaySound(type: Int, totalHours: Int, totalMinutes: Int) {
         soundType = type
-        // 停止之前的播放
+        totalTime = (totalHours * 3600 + totalMinutes * 60) * 1000L // 小时转秒+分钟转秒 → 转毫秒
+        remainingTime = totalTime
+        startTimeStamp = SystemClock.elapsedRealtime()
+        isCounting = true
+        saveTimerState()
+
+        // 播放音频
         mediaPlayer?.stop()
         mediaPlayer?.release()
-
-        // 根据类型初始化MediaPlayer
         mediaPlayer = when (type) {
-            0 -> MediaPlayer.create(this, R.raw.rain) // 雨声
-            1 -> MediaPlayer.create(this, R.raw.forest) // 林涛
+            0 -> MediaPlayer.create(this, R.raw.rain)
+            1 -> MediaPlayer.create(this, R.raw.forest)
             else -> MediaPlayer.create(this, R.raw.rain)
         }
-        // 设置循环播放
         mediaPlayer?.isLooping = true
-        // 开始播放
         mediaPlayer?.start()
 
-        // 启动为前台Service（显示通知栏）
+        startCountDown()
         startForeground(NOTIFICATION_ID, createNotification())
     }
 
-    // 暂停音频
-    fun pauseSound() {
-        mediaPlayer?.pause()
-    }
-
-    // 继续播放音频
-    fun resumeSound() {
-        if (mediaPlayer?.isPlaying == false) {
-            mediaPlayer?.start()
+    // 计时逻辑
+    private fun startCountDown() {
+        countDownJob?.cancel()
+        countDownJob = scope.launch {
+            while (isCounting && remainingTime > 0) {
+                delay(1000)
+                val elapsedTime = SystemClock.elapsedRealtime() - startTimeStamp
+                remainingTime = totalTime - elapsedTime
+                if (remainingTime < 0) remainingTime = 0
+                saveTimerState()
+                sendTimerUpdateBroadcast()
+            }
+            if (remainingTime <= 0) {
+                stopCountDownAndSound()
+                isCounting = false
+                saveTimerState()
+            }
         }
     }
 
-    // 停止音频
-    fun stopSound() {
+    // 【修正：方法名和MainActivity调用一致】
+    fun resumeCountDownAndSound() {
+        if (!isCounting && remainingTime > 0) {
+            isCounting = true
+            startTimeStamp = SystemClock.elapsedRealtime() - (totalTime - remainingTime)
+            mediaPlayer?.start()
+            startCountDown()
+            updateNotification()
+        }
+    }
+
+    // 【修正：方法名和MainActivity调用一致】
+    fun pauseCountDownAndSound() {
+        isCounting = false
+        countDownJob?.cancel()
+        mediaPlayer?.pause()
+        saveTimerState()
+        updateNotification()
+    }
+
+    // 【修正：方法名和MainActivity调用一致】
+    fun stopCountDownAndSound() {
+        isCounting = false
+        countDownJob?.cancel()
         mediaPlayer?.stop()
         mediaPlayer?.release()
         mediaPlayer = null
-        // 停止前台Service（移除通知栏）
+        remainingTime = totalTime
+        saveTimerState()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf() // 停止Service
+        stopSelf()
+    }
+
+    // 持久化存储
+    private fun saveTimerState() {
+        sp.edit()
+            .putLong("totalTime", totalTime)
+            .putLong("remainingTime", remainingTime)
+            .putBoolean("isCounting", isCounting)
+            .putLong("startTimeStamp", startTimeStamp)
+            .putInt("soundType", soundType)
+            .apply()
+    }
+
+    private fun restoreTimerState() {
+        totalTime = sp.getLong("totalTime", 25 * 60 * 1000)
+        remainingTime = sp.getLong("remainingTime", totalTime)
+        isCounting = sp.getBoolean("isCounting", false)
+        startTimeStamp = sp.getLong("startTimeStamp", 0)
+        soundType = sp.getInt("soundType", 0)
+
+        if (isCounting && remainingTime > 0) {
+            mediaPlayer = when (soundType) {
+                0 -> MediaPlayer.create(this, R.raw.rain)
+                1 -> MediaPlayer.create(this, R.raw.forest)
+                else -> MediaPlayer.create(this, R.raw.rain)
+            }
+            mediaPlayer?.isLooping = true
+            mediaPlayer?.start()
+            startCountDown()
+            startForeground(NOTIFICATION_ID, createNotification())
+        }
+    }
+
+    // 广播更新
+    private fun sendTimerUpdateBroadcast() {
+        val intent = Intent("com.example.focusflow1.TIMER_UPDATE")
+        intent.putExtra("remainingTime", remainingTime)
+        // 改用LocalBroadcast发送
+        LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
+    }
+
+    // 更新通知
+    private fun updateNotification() {
+        val notification = createNotification()
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.notify(NOTIFICATION_ID, notification)
     }
 
     // 创建通知渠道
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "白噪音播放",
-                NotificationManager.IMPORTANCE_LOW // 低优先级，不打扰用户
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+            val channel = NotificationChannel(CHANNEL_ID, "白噪音播放", NotificationManager.IMPORTANCE_LOW)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
 
-    // 创建通知栏
+    // 创建通知
     private fun createNotification(): Notification {
-        // 点击通知栏回到MainActivity
         val intent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
+        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val hours = (remainingTime / 1000 / 3600).toString().padStart(2, '0')
+        val minutes = ((remainingTime / 1000 % 3600) / 60).toString().padStart(2, '0')
+        val seconds = (remainingTime / 1000 % 60).toString().padStart(2, '0')
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("专注中")
-            .setContentText("正在播放${if (soundType == 0) "雨声" else "林涛"}白噪音")
-            .setSmallIcon(R.mipmap.ic_launcher) // 用APP图标
+            .setContentText("剩余时间：$hours:$minutes:$seconds | 播放${if (soundType == 0) "雨声" else "林涛"}")
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
-            .setOngoing(true) // 不可手动关闭
+            .setOngoing(true)
             .build()
     }
+
+    // 【修正：提供MainActivity需要的方法】
+    fun getRemainingTime(): Long = remainingTime
+    fun isTimerRunning(): Boolean = isCounting
 
     override fun onBind(intent: Intent): IBinder {
         return binder
     }
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return START_STICKY
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        // 销毁时释放MediaPlayer
         mediaPlayer?.release()
-        mediaPlayer = null
+        scope.cancel()
     }
 }
